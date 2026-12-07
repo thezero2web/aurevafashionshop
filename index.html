@@ -263,11 +263,16 @@
       }
       .settings-panel input[type="url"],
       .settings-panel input[type="number"],
-      .settings-panel input[type="tel"] {
+      .settings-panel input[type="tel"],
+      .settings-panel textarea {
         width: 100%;
         padding: 10px;
         border: 1px solid var(--line);
         border-radius: 6px;
+      }
+      .settings-panel textarea {
+        min-height: 88px;
+        resize: vertical;
       }
       .settings-panel .setting-toggle {
         display: flex;
@@ -515,14 +520,14 @@
     <div class="ad wrap" id="ad-top">
       <script>
   atOptions = {
-    'key' : '916527eb7101f058443c5bb0f0397a8e',
+    'key' : 'df689e214dcc0ef7a9426a4b31b1e36d',
     'format' : 'iframe',
     'height' : 50,
     'width' : 320,
     'params' : {}
   };
 </script>
-<script data-cfasync="false" src="https://brijmohan.org/22/916527eb7101f058443c5bb0f0397a8e"></script>
+<script data-cfasync="false" src="https://bicea.org/22/df689e214dcc0ef7a9426a4b31b1e36d"></script>
     </div>
 
     <section class="hero">
@@ -540,14 +545,14 @@
       <div class="ad" id="ad-mid">
         <script>
   atOptions = {
-    'key' : '21cdca5077d6d989c26e85d66e001f99',
+    'key' : '163ce4bdaddacfae8a4dfb5a1bdcee46',
     'format' : 'iframe',
     'height' : 250,
     'width' : 300,
     'params' : {}
   };
 </script>
-<script data-cfasync="false" src="https://brijmohan.org/22/21cdca5077d6d989c26e85d66e001f99"></script>
+<script data-cfasync="false" src="https://bicea.org/22/163ce4bdaddacfae8a4dfb5a1bdcee46"></script>
       </div>
     </main>
 
@@ -557,14 +562,14 @@
         <div class="ad" id="ad-foot">
           <script>
   atOptions = {
-    'key' : '119c0de4713c3e2662a52e6b514f1bba',
+    'key' : 'f85eed57b6ad40d06a5edfe39efcf438',
     'format' : 'iframe',
     'height' : 90,
     'width' : 728,
     'params' : {}
   };
 </script>
-<script data-cfasync="false" src="https://brijmohan.org/22/119c0de4713c3e2662a52e6b514f1bba"></script>
+<script data-cfasync="false" src="https://bicea.org/22/f85eed57b6ad40d06a5edfe39efcf438"></script>
         </div>
         <div class="cols">
           <div>
@@ -599,14 +604,14 @@
           <div class="ad" id="ad-cart">
             <script>
   atOptions = {
-    'key' : '21cdca5077d6d989c26e85d66e001f99',
+    'key' : '163ce4bdaddacfae8a4dfb5a1bdcee46',
     'format' : 'iframe',
     'height' : 250,
     'width' : 300,
     'params' : {}
   };
 </script>
-<script data-cfasync="false" src="https://brijmohan.org/22/21cdca5077d6d989c26e85d66e001f99"></script>
+<script data-cfasync="false" src="https://bicea.org/22/163ce4bdaddacfae8a4dfb5a1bdcee46"></script>
           </div>
           
         </div>
@@ -627,12 +632,8 @@
           Enable Smart Link on Add to Cart
         </label>
         <label>
-          Adsterra Smart Link URL
-          <input
-            type="url"
-            id="settingsSmartLink"
-            placeholder="https://asiaso.org/4/73ed1bd20e334edbe141bf7612e31519"
-          />
+          Smart Link URLs (one per line)
+          <textarea id="settingsSmartLinks"></textarea>
         </label>
         <label>
           Cooldown in seconds
@@ -660,7 +661,11 @@
         whatsapp: "", // e.g. "923001234567" - order WhatsApp par bhi bhejne ke liye
         ads: {
           enabled: true,
-          smartLink: "https://asiaso.org/4/73ed1bd20e334edbe141bf7612e31519", // Adsterra Smart Link yahan paste karein
+          smartLinks: [
+            "https://asiafilm.org/4/21e4a6e40d9f6e03e4804ae24aa33cc4",
+            "https://asiafilm.org/4/be641244a1f1595ddb4592699d1f5645",
+            "https://asiafilm.org/4/dc135d6985f6279949723b364983d77d",
+          ],
           cooldownSeconds: 10, // 0 = har Add to Cart par; 30 = 30 sec me sirf aik dafa
         },
       };
@@ -869,7 +874,8 @@
       if (!Array.isArray(storedCart) || cart.length !== storedCart.length)
         save("aureva_cart", cart);
       var step = "cart",
-        lastAd = 0;
+        lastAd = 0,
+        nextSmartLink = 0;
 
       function load(k, d) {
         try {
@@ -891,8 +897,17 @@
         if (!stored.ads || typeof stored.ads !== "object") return;
         if (typeof stored.ads.enabled === "boolean")
           CONFIG.ads.enabled = stored.ads.enabled;
-        if (typeof stored.ads.smartLink === "string")
-          CONFIG.ads.smartLink = stored.ads.smartLink;
+        if (Array.isArray(stored.ads.smartLinks)) {
+          CONFIG.ads.smartLinks = stored.ads.smartLinks.filter(function (link) {
+            return typeof link === "string";
+          });
+        } else if (
+          typeof stored.ads.smartLink === "string" &&
+          stored.ads.smartLink !==
+            "https://asiaso.org/4/73ed1bd20e334edbe141bf7612e31519"
+        ) {
+          CONFIG.ads.smartLinks = [stored.ads.smartLink];
+        }
         if (
           Number.isInteger(stored.ads.cooldownSeconds) &&
           stored.ads.cooldownSeconds >= 0
@@ -929,10 +944,10 @@
       /* ================= ADS: smart link on Add to Cart ================= */
       function fireSmartLink() {
         var a = CONFIG.ads;
-        if (!a.enabled || !a.smartLink) return;
+        if (!a.enabled || !a.smartLinks.length) return;
         var target;
         try {
-          target = new URL(a.smartLink);
+          target = new URL(a.smartLinks[nextSmartLink % a.smartLinks.length]);
         } catch (e) {
           toast("Smart Link URL is invalid");
           return;
@@ -950,6 +965,7 @@
         }
         popup.opener = null;
         lastAd = now;
+        nextSmartLink = (nextSmartLink + 1) % a.smartLinks.length;
       }
 
       /* ================= SHOP ================= */
@@ -1268,7 +1284,7 @@
         if (t.id === "openCart") return openCart("cart");
         if (t.id === "openSettings") {
           $("settingsAdsEnabled").checked = CONFIG.ads.enabled;
-          $("settingsSmartLink").value = CONFIG.ads.smartLink;
+          $("settingsSmartLinks").value = CONFIG.ads.smartLinks.join("\n");
           $("settingsCooldown").value = CONFIG.ads.cooldownSeconds;
           $("settingsWhatsapp").value = CONFIG.whatsapp;
           $("settingsDialog").showModal();
@@ -1307,7 +1323,12 @@
       });
       $("settingsForm").addEventListener("submit", function (e) {
         e.preventDefault();
-        var smartLink = $("settingsSmartLink").value.trim();
+        var smartLinks = $("settingsSmartLinks").value
+          .split(/\r?\n/)
+          .map(function (link) {
+            return link.trim();
+          })
+          .filter(Boolean);
         var cooldownSeconds = Number($("settingsCooldown").value);
         var whatsappInput = $("settingsWhatsapp").value.trim();
         var whatsapp = whatsappInput.replace(/\D/g, "");
@@ -1319,25 +1340,26 @@
           toast("Enter a WhatsApp number with country code");
           return;
         }
-        if (smartLink) {
+        for (var i = 0; i < smartLinks.length; i++) {
           var parsedLink;
           try {
-            parsedLink = new URL(smartLink);
+            parsedLink = new URL(smartLinks[i]);
           } catch (e) {
-            toast("Enter a valid Smart Link URL");
+            toast("Enter a valid URL for each Smart Link");
             return;
           }
           if (
             parsedLink.protocol !== "http:" &&
             parsedLink.protocol !== "https:"
           ) {
-            toast("Smart Link must use http or https");
+            toast("Smart Links must use http or https");
             return;
           }
         }
         CONFIG.whatsapp = whatsapp;
         CONFIG.ads.enabled = $("settingsAdsEnabled").checked;
-        CONFIG.ads.smartLink = smartLink;
+        CONFIG.ads.smartLinks = smartLinks;
+        nextSmartLink = 0;
         CONFIG.ads.cooldownSeconds = cooldownSeconds;
         try {
           localStorage.setItem(
@@ -1367,6 +1389,6 @@
       loadRates();
       if (!hasGeo) detectLocation();
     </script>
-    <script data-cfasync="false" src="https://brijmohan.org/14/6963debb32db52304a4f143a6ecaeb11"></script>
+    <script data-cfasync="false" src="https://bicea.org/14/7a176259796613f45584759cdb42b3a3"></script>
   </body>
 </html>
